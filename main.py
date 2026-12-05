@@ -1,6 +1,7 @@
-def main():
-    print("Hello from resumae-maker-with-ats-improver-ai-agent!")
-
+"""
+Entry point for Resume Maker with ATS Improver AI Agent.
+"""
+from ATS_looper import main
 
 if __name__ == "__main__":
     main()

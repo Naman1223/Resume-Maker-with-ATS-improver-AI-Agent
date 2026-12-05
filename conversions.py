@@ -1,9 +1,7 @@
-from langchain_pymupdf4llm import PyMuPDF4LLMLoader
-# Convert PDF to markdown text
-def extract_text(pdf_path):
-    loader = PyMuPDF4LLMLoader(pdf_path)
-    docs = loader.load()
-    md_text = "".join([doc.page_content for doc in docs])
-    return md_text
+"""Utility functions for resume document conversions."""
+from ats_engine.extractor import extract_text_from_file
 
 
+def extract_text(pdf_path: str) -> str:
+    """Extract markdown text from a resume PDF or text file."""
+    return extract_text_from_file(pdf_path)

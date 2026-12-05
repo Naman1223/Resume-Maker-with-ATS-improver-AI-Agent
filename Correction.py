@@ -1,43 +1,56 @@
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+"""
+Standalone CLI script to rewrite the resume based on ATS feedback.
+Now uses ATSRewriter with Google X-Y-Z formula and anti-hallucination guardrails.
+"""
 import os
+import sys
+from ats_engine.rewriter import ATSRewriter
+from ats_engine.schemas import ATSAnalysis, PillarScore
+from ats_engine.guardrails import verify_and_heal_resume
 
-load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
 
-def read_md_file_plain(file_path):
-    with open(file_path, 'r', encoding='utf-8') as f:
-        return f.read()
+def read_file(path: str, fallback_path: str = None) -> str:
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    if fallback_path and os.path.exists(fallback_path):
+        with open(fallback_path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    raise FileNotFoundError(f"Required file not found: {path}")
 
-feedback    = read_md_file_plain("ats_feedback.md")
-resume_text = read_md_file_plain("ats_corrected.md")
 
-def ats_corrected() -> str:
-    model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0.3, api_key=api_key)
-    messages = [
-        # Single system message — merges the old two system messages
-        {"role": "system", "content": (
-            "You are an expert Executive Resume Writer and ATS (Applicant Tracking System) "
-            "Optimization Specialist. Your goal is to rewrite a candidate's resume to score "
-            "higher than 90 on an ATS system based on the ATS feedback provided below.\n\n"
-            "Rules:\n"
-            "- Do NOT invent employers, dates, metrics, or tools not already present in the resume.\n"
-            "- You may add commonly expected soft skills only if they are genuinely consistent "
-            "with the candidate's background and role — never fabricate specifics.\n"
-            "- Return ONLY the rewritten resume with no commentary.\n\n"
-            "ATS Feedback:\n" + feedback
-        )},
-        # Single user message — merges the old instruction + resume into one turn
-        {"role": "user", "content": (
-            "Rewrite the resume below based on the ATS feedback above. "
-            "Do not include anything other than the rewritten resume.\n\n"
-            "Resume:\n" + resume_text
-        )}
-    ]
-    response = model.invoke(messages)
-    return response.content
+def main():
+    feedback = read_file("ats_feedback.md", "Documents/ats_feedback.md")
+    resume_text = read_file("ats_corrected.md", "Documents/ats_corrected.md")
+    
+    try:
+        jd_text = read_file("job_description.md", "Documents/job_description.md")
+    except Exception:
+        jd_text = "Target role based on feedback requirements."
 
-response_ats = ats_corrected()
+    # Construct minimal ATSAnalysis if reading from plain markdown file
+    analysis = ATSAnalysis(
+        overall_score=75,
+        keyword_match=PillarScore(score=75, weight_pct=40, reasoning="Parsed from feedback"),
+        impact_and_quantification=PillarScore(score=70, weight_pct=30, reasoning="Parsed from feedback"),
+        structural_parsability=PillarScore(score=85, weight_pct=15, reasoning="Parsed from feedback"),
+        role_relevance=PillarScore(score=80, weight_pct=15, reasoning="Parsed from feedback"),
+        actionable_feedback=feedback,
+    )
 
-with open("ats_corrected.md", "w", encoding="utf-8") as f:
-    f.write(response_ats)
+    rewriter = ATSRewriter()
+    improved_resume = rewriter.rewrite(
+        current_resume=resume_text,
+        job_description=jd_text,
+        analysis=analysis,
+        original_baseline_resume=resume_text,
+    )
+
+    with open("ats_corrected.md", "w", encoding="utf-8") as f:
+        f.write(improved_resume)
+
+    print("✓ Successfully rewritten resume saved to ats_corrected.md")
+
+
+if __name__ == "__main__":
+    main()

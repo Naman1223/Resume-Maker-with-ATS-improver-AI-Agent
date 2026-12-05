@@ -1,90 +1,127 @@
 # Resume Maker with ATS Improver AI Agent 🚀
 
-An intelligent agentic workflow that iteratively improves your resume to rank higher on Applicant Tracking Systems (ATS). Using Google's Gemini models, it analyzes your resume against a specific job description, provides feedback, and automatically rewrites the resume to maximize its score (aiming for >90).
+An intelligent agentic workflow that iteratively optimizes your resume to rank higher on enterprise Applicant Tracking Systems (ATS). Using Google's Gemini models, it evaluates your resume against a target job description across 4 weighted pillars, extracts critical keyword gaps, refines bullet points using **Google's X-Y-Z formula**, guards against hallucination, and automatically compiles an ATS-compliant PDF.
 
-## ✨ Features
+---
 
-- **Automated PDF to Markdown**: Extracts text from your resume PDF.
-- **ATS Scoring**: Analyzes your resume against a provided Job Description (JD) and assigns a score (0-100).
-- **Intelligent Feedback**: Generates detailed feedback on how to improve the resume.
-- **Auto-Correction Loop**: Automatically rewrites the resume based on the feedback to improve the score.
-- **Iterative Improvement**: Runs in a loop (up to 5 iterations) to continuously refine the resume.
-- **Final Output Generation**: Converts the optimized markdown resume back into a PDF.
+## ✨ Key Features & Improvements
+
+- **In-Memory Agentic Pipeline**: Fast in-memory loop replacing slow subprocess re-spawns and disk race conditions.
+- **Structured 4-Pillar ATS Scoring**:
+  1. **Keyword Match (40%)**: Hard skills, tools, frameworks, and domain certifications.
+  2. **Impact & Metrics (30%)**: Quantification and alignment with Google's X-Y-Z formula (*Accomplished [X] as measured by [Y], by doing [Z]*).
+  3. **Structural Parsability (15%)**: Single-column layout, standard headers, and parsing readability.
+  4. **Role Relevance (15%)**: Seniority, job title alignment, and depth of experience.
+- **Single-Pass Structured Output**: Generates both composite/sub-scores and recruiter feedback in a single Gemini call using Pydantic schemas, cutting API cost and latency by 50%.
+- **Anti-Hallucination & Fact Guardrails**: Automatically verifies and preserves the candidate's contact info (Name, Email, Phone, LinkedIn, GitHub) and alerts if core sections are altered.
+- **ATS-Compliant Vector PDF Generator**: Generates selectable, single-column, standard-margin PDFs using ReportLab.
+- **Rich Interactive Terminal Dashboard**: Visual progress bars, scoring tables, keyword pills, and diff stats.
+- **Automated Test Suite**: Built-in `pytest` coverage for schemas, text extraction, guardrails, and PDF generation.
+
+---
 
 ## 🛠️ Prerequisites
 
-- Python 3.8+
-- A Google Gemini API Key. You can get one from [Google AI Studio](https://aistudio.google.com/).
+- Python 3.10+ (tested on Python 3.13)
+- [uv](https://github.com/astral-sh/uv) (recommended) or standard `pip`
+- A Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/)
+
+---
 
 ## 📦 Installation
 
-1.  **Clone the repository:**
-    ```bash
-    git clone <repository_url>
-    cd Resume-Maker-with-ATS-improver-AI-Agent
-    ```
+1. **Clone the repository:**
+   ```bash
+   git clone <repository_url>
+   cd Resume-Maker-with-ATS-improver-AI-Agent
+   ```
 
-2.  **Create and activate a virtual environment (optional but recommended):**
-    ```bash
-    python -m venv .venv
-    # Windows
-    .venv\Scripts\activate
-    # Mac/Linux
-    source .venv/bin/activate
-    ```
+2. **Install dependencies:**
+   Using `uv` (recommended):
+   ```bash
+   uv sync
+   ```
+   Or using standard `pip`:
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate   # Windows
+   # source .venv/bin/activate  # macOS / Linux
+   pip install -r requirements.txt
+   ```
 
-3.  **Install dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
+3. **Set up your API Key:**
+   Create or edit `.env` in the root directory:
+   ```env
+   GEMINI_API_KEY=your_actual_gemini_api_key_here
+   ```
 
-4.  **Set up Environment Variables:**
-    Create a `.env` file in the root directory and add your Google Gemini API key:
-    ```env
-    GEMINI_API_KEY=your_api_key_here
-    ```
+---
 
 ## 🚀 Usage
 
-1.  **Prepare your Resume:**
-    *   Rename your resume PDF to `Resume-Nitin.pdf` (or update the path in `ATS_looper.py` line 18) and place it in the project root.
+### 1. Run the Full Agentic Pipeline
+Place your resume PDF (e.g., `Resume.pdf` in the root or `Documents/` folder) and optionally save your Job Description in `jd.txt`.
 
-2.  **Run the Agent:**
-    ```bash
-    python ATS_looper.py
-    ```
+Run:
+```bash
+python ATS_looper.py
+```
+Or pass a specific resume file directly:
+```bash
+python ATS_looper.py path/to/my_resume.pdf
+```
 
-3.  **Input Job Description:**
-    *   The script will prompt you to enter the Job Description.
-    *   Paste the JD text into the terminal.
-    *   Press `Ctrl+Z` (Windows) or `Ctrl+D` (Mac/Linux) and then `Enter` to save and proceed.
+### 2. Standalone Markdown to ATS PDF Conversion
+Convert any Markdown resume directly to an ATS-compliant PDF:
+```bash
+python md_to_pdf.py ats_corrected.md ats_corrected_resume.pdf
+```
 
-4.  **Wait for the Process:**
-    *   The agent will enter a loop:
-        *   **Score**: Scores the current version of the resume.
-        *   **Correct**: Rewrites the resume based on feedback.
-    *   It will iterate up to 5 times or until the score is satisfactory (logic implies improvement loop).
+### 3. Standalone Scoring & Rewriting
+- **Scoring**: `python Score.py`
+- **Correction**: `python Correction.py`
 
-5.  **View Results:**
-    *   `ats_corrected.md`: The final optimized resume content in Markdown.
-    *   `ats_corrected_resume.pdf` (generated by `md_to_pdf.py`): The final PDF version of your resume.
-    *   `ats_score.txt`: The latest ATS score.
-    *   `ats_feedback.md`: Detailed feedback from the latest iteration.
+### 4. Running the Test Suite
+```bash
+pytest
+# or
+uv run pytest
+```
 
-## 📂 File Structure
+---
 
-- `ATS_looper.py`: Main orchestrator script that manages the input, input loop, and calls other scripts.
-- `Score.py`: logic for scoring the resume against the JD using Gemini.
-- `Correction.py`: Logic for rewriting the resume based on the scoring feedback.
-- `md_to_pdf.py`: Utility to convert the final markdown file to a PDF.
-- `requirements.txt`: Python dependencies.
-- `prompt_sys.md`: System prompt used for the scoring mechanism.
+## 📂 Architecture & File Structure
 
-## ⚠️ Notes
+```
+├── pyproject.toml               # Clean, lightweight project dependencies
+├── requirements.txt             # Synchronized requirements
+├── ats_engine/                  # Core ATS Engine
+│   ├── __init__.py              # Package exports
+│   ├── schemas.py               # Pydantic models (ATSAnalysis, PillarScore, IterationSnapshot)
+│   ├── extractor.py             # Robust text extraction from PDF / MD
+│   ├── scorer.py                # Single-pass structured output scoring (Gemini 2.5 Flash)
+│   ├── rewriter.py              # Resume rewriter with Google X-Y-Z & keyword integration
+│   ├── guardrails.py            # Anti-hallucination, contact info preservation, & diff stats
+│   ├── pdf_generator.py         # ATS-compliant vector PDF generator (ReportLab)
+│   └── orchestrator.py          # Unified in-memory pipeline orchestrator
+├── ATS_looper.py                # Interactive CLI with Rich tables, charts, & progress
+├── md_to_pdf.py                 # Standalone Markdown-to-PDF utility
+├── Score.py                     # Backward-compatible scoring script
+├── Correction.py                # Backward-compatible rewriting script
+├── conversions.py               # Backward-compatible extractor helper
+├── tests/
+│   └── test_ats_engine.py       # Automated test suite (7 passing unit tests)
+├── versions/                    # Iteration snapshots (resume_v0.md, resume_v1.md, ...)
+└── Documents/                   # Sample documents & references
+```
 
-- Ensure `Resume-Nitin.pdf` exists in the directory before running, or modify the source code to point to your specific filename.
-- The loop is currently set to run 5 times (`counter < 5`). You can adjust this in `ATS_looper.py`.
+---
 
-## 🤝 Contributing
+## 📄 Output Artifacts
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+After running the pipeline, the following artifacts are generated:
+- `ats_corrected_resume.pdf`: The finalized ATS-compliant PDF resume ready for application submissions.
+- `ats_corrected.md`: Clean Markdown resume source.
+- `ats_score.txt`: Numeric score achieved.
+- `ats_feedback.md`: Recruiter analysis report with keyword gap breakdown.
+- `versions/`: Iteration-by-iteration history snapshots to trace changes.

@@ -11,6 +11,13 @@ wheels/
 *.env
 Resume-Nitin.pdf
 ats_corrected.md
+ats_corrected_resume.pdf
 ats_feedback.md
 job_description.md
 ats_score.txt
+optimization_report.json
+versions/
+streamlit_outputs/
+.pytest_cache/
+.agents/
+.claude/

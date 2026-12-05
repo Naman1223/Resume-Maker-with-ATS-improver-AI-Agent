@@ -1,43 +1,42 @@
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+"""
+Standalone CLI script to score the resume against the job description.
+Now uses ATSScorer with structured output and 4-pillar evaluation.
+"""
 import os
+import sys
+from ats_engine.scorer import ATSScorer
 
-load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
 
-model = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0, api_key=api_key)
+def read_file(path: str, fallback_path: str = None) -> str:
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    if fallback_path and os.path.exists(fallback_path):
+        with open(fallback_path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    raise FileNotFoundError(f"Required file not found: {path}")
 
-def read_md_file_plain(file_path):
-    with open(file_path, 'r', encoding='utf-8') as f:
-        return f.read()
 
-job_description = read_md_file_plain("job_description.md")
-md_text         = read_md_file_plain("ats_corrected.md")
-prompt          = read_md_file_plain("Documents/prompt_sys.md")  # fixed path
+def main():
+    job_description = read_file("job_description.md", "Documents/job_description.md")
+    resume_text = read_file("ats_corrected.md", "Documents/ats_corrected.md")
 
-## Score the resume against the job description
-messages = [
-    {"role": "system", "content": prompt + job_description},
-    {"role": "user",   "content": md_text}
-]
-response_score = model.invoke(messages)
+    scorer = ATSScorer()
+    analysis = scorer.evaluate(resume_text, job_description)
 
-## Generate ATS feedback
-messages1 = [
-    {"role": "system", "content": (
-        "Give feedback based on the job description so that the resume can be improved "
-        "to score more than 90. Ensure the resume is ATS optimized, readable, and structured. "
-        "Include the job title in the resume. Cover all candidate details: "
-        "Education, Experience, Skills, Projects, etc.\n\n" + job_description
-    )},
-    {"role": "user", "content": md_text}
-]
-response_ats = model.invoke(messages1)
+    # Persist score and feedback artifacts
+    with open("ats_score.txt", "w", encoding="utf-8") as f:
+        f.write(str(analysis.overall_score))
 
-## Save responses
-with open("ats_feedback.md", "w", encoding="utf-8") as f:
-    f.write(response_ats.content)
+    with open("ats_feedback.md", "w", encoding="utf-8") as f:
+        f.write(analysis.actionable_feedback)
 
-with open("ats_score.txt", "w", encoding="utf-8") as f:
-    f.write(response_score.content)
-
+    print(f"Overall ATS Score: {analysis.overall_score}/100")
+    print(f"Keyword Match: {analysis.keyword_match.score}/100 (Weight: 40%)")
+    print(f"Impact & Metrics: {analysis.impact_and_quantification.score}/100 (Weight: 30%)")
+    print(f"Structure: {analysis.structural_parsability.score}/100 (Weight: 15%)")
+    print(f"Role Relevance: {analysis.role_relevance.score}/100 (Weight: 15%)")
+
+
+if __name__ == "__main__":
+    main()

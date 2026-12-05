@@ -1,0 +1,126 @@
+{
+  "summary": {
+    "B0": {
+      "dS": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "K": {
+        "mean": 0.494,
+        "std": 0.201
+      },
+      "U": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "iters": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "llm_calls": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "wall_time_sec": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "B1": {
+      "dS": {
+        "mean": 20.572,
+        "std": 7.174
+      },
+      "K": {
+        "mean": 0.865,
+        "std": 0.056
+      },
+      "U": {
+        "mean": 3.121,
+        "std": 2.724
+      },
+      "iters": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "llm_calls": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "wall_time_sec": {
+        "mean": 4.936,
+        "std": 6.896
+      }
+    },
+    "B2": {
+      "dS": {
+        "mean": 19.519,
+        "std": 8.577
+      },
+      "K": {
+        "mean": 0.862,
+        "std": 0.07
+      },
+      "U": {
+        "mean": 3.394,
+        "std": 3.142
+      },
+      "iters": {
+        "mean": 4.091,
+        "std": 0.879
+      },
+      "llm_calls": {
+        "mean": 9.182,
+        "std": 1.758
+      },
+      "wall_time_sec": {
+        "mean": 51.184,
+        "std": 16.15
+      }
+    },
+    "B3": {
+      "dS": {
+        "mean": 14.646,
+        "std": 6.619
+      },
+      "K": {
+        "mean": 0.753,
+        "std": 0.124
+      },
+      "U": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "iters": {
+        "mean": 4.182,
+        "std": 0.917
+      },
+      "llm_calls": {
+        "mean": 11.697,
+        "std": 3.015
+      },
+      "wall_time_sec": {
+        "mean": 62.812,
+        "std": 29.584
+      }
+    }
+  },
+  "wilcoxon": {
+    "B3_vs_B1": {
+      "statistic": 2.0,
+      "p_value": 0.006692283788240319,
+      "n_nonzero": 11
+    },
+    "B3_vs_B2": {
+      "statistic": 4.0,
+      "p_value": 0.011278190116074045,
+      "n_nonzero": 11
+    }
+  },
+  "score_agreement": {
+    "pearson_r": 0.6441,
+    "spearman_rho": 0.6228,
+    "disagreement_count": 110,
+    "disagreement_rate": 1.0
+  }
+}
